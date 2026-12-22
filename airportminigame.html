@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>桃園國際機場｜機場職能連連看</title>
+  <style>
+    /* ==========================================================================
+       全域變數與基礎設定 (100% 離線系統字體與航空視覺配色)
+       ========================================================================== */
+    :root {
+      --navy-dark: #091e3a;
+      --navy-main: #0f2c59;
+      --sky-blue: #1d63b8;
+      --sky-light: #e8f2fc;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --danger: #ef4444;
+      --danger-dark: #dc2626;
+      --white: #ffffff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+
+      /* 三組連線專屬高辨識度色彩 */
+      --line-0: #2563eb; /* 亮藍 */
+      --line-1: #f59e0b; /* 琥珀橘 */
+      --line-2: #10b981; /* 翡翠綠 */
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-card: 0 8px 24px rgba(9, 30, 58, 0.12);
+      --shadow-btn: 0 6px 16px rgba(9, 30, 58, 0.22);
+    }
+
+- {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: var(--navy-dark);
+      color: var(--slate-800);
+      touch-action: none;
+    }
+
+    /* 航空雷達與跑道質感背景 */
+    .app-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(29, 99, 184, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+        linear-gradient(135deg, #091e3a 0%, #10316b 55%, #16488c 100%);
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* 背景裝飾跑道虛線 */
+    .app-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* 畫面容器管理 */
+    .screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       主畫面 (開始頁)
+       ========================================================================== */
+    #home-screen {
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vh, 36px) clamp(20px, 4vw, 60px);
+      gap: clamp(18px, 3.5vh, 36px);
+    }
+
+    .home-header {
+      text-align: center;
+      color: var(--white);
+      max-width: 900px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: clamp(13px, 1.5vw, 17px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .home-title {
+      font-size: clamp(28px, 4.2vw, 48px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .home-subtitle {
+      font-size: clamp(16px, 2vw, 22px);
+      color: #bfdbfe;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(20px, 3vw, 40px);
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .category-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid transparent;
+      border-radius: 26px;
+      padding: clamp(22px, 3.5vh, 38px) clamp(20px, 2.8vw, 34px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(5, 16, 36, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      overflow: hidden;
+    }
+
+    .category-card:active {
+      transform: scale(0.97);
+    }
+
+    .category-card.cat-dept:hover,
+    .category-card.cat-dept:focus-visible {
+      border-color: var(--sky-blue);
+      box-shadow: 0 18px 42px rgba(29, 99, 184, 0.4);
+      transform: translateY(-4px);
+    }
+
+    .category-card.cat-ops:hover,
+    .category-card.cat-ops:focus-visible {
+      border-color: var(--amber);
+      box-shadow: 0 18px 42px rgba(245, 158, 11, 0.35);
+      transform: translateY(-4px);
+    }
+
+    .cat-icon-wrap {
+      width: clamp(68px, 8vw, 92px);
+      height: clamp(68px, 8vw, 92px);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .cat-dept .cat-icon-wrap {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: var(--sky-blue);
+    }
+
+    .cat-ops .cat-icon-wrap {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: var(--amber-dark);
+    }
+
+    .cat-title {
+      font-size: clamp(22px, 2.6vw, 32px);
+      font-weight: 900;
+      color: var(--navy-dark);
+    }
+
+    .cat-desc {
+      font-size: clamp(14px, 1.45vw, 18px);
+      color: var(--slate-600);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .cat-cta {
+      margin-top: 6px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: clamp(15px, 1.5vw, 19px);
+      font-weight: 800;
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+    }
+
+    .cat-dept .cat-cta {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .cat-ops .cat-cta {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .home-footer {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: clamp(13px, 1.3vw, 16px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       遊戲畫面 (橫向雙欄連連看)
+       ========================================================================== */
+    #game-screen {
+      padding: clamp(10px, 1.8vh, 18px) clamp(16px, 2.6vw, 34px);
+      gap: clamp(10px, 1.6vh, 16px);
+    }
+
+    /* 頂部資訊列 */
+    .game-topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.8vw, 22px);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-icon-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: clamp(14px, 1.4vw, 17px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .btn-icon-text:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .category-badge {
+      color: #fde68a;
+      font-size: clamp(16px, 1.9vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 倒數計時器 */
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--white);
+      color: var(--navy-dark);
+      padding: 6px 24px;
+      border-radius: 999px;
+      font-size: clamp(20px, 2.5vw, 30px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      border: 3px solid var(--amber);
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .timer-box.urgent {
+      background: var(--danger);
+      color: var(--white);
+      border-color: #fecaca;
+      animation: timerPulse 0.7s infinite alternate;
+    }
+
+    @keyframes timerPulse {
+      from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      to { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
+    .topbar-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 錯誤提示橫幅 (不佔空間，浮動於遊戲區上方中央) */
+    .toast-banner {
+      position: fixed;
+      top: clamp(72px, 11vh, 96px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--danger);
+      color: var(--white);
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: clamp(16px, 1.8vw, 21px);
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45);
+      border: 2px solid #fecaca;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 中央連連看區域 */
+    .board-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(220px, 32%) 1fr minmax(300px, 46%);
+      align-items: stretch;
+      touch-action: none;
+    }
+
+    .board-stage.shake {
+      animation: boardShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes boardShake {
+      10%, 90% { transform: translateX(-5px); }
+      20%, 80% { transform: translateX(7px); }
+      30%, 50%, 70% { transform: translateX(-9px); }
+      40%, 60% { transform: translateX(9px); }
+    }
+
+    /* SVG 連線畫布層 */
+    .svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    .connection-hit-path {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 28;
+      cursor: pointer;
+      pointer-events: stroke;
+    }
+
+    .connection-path {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
+    }
+
+    .preview-path {
+      fill: none;
+      stroke: #fde68a;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 12 10;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    /* 左右卡片欄位 */
+    .card-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: clamp(12px, 2vh, 22px);
+      z-index: 5;
+      padding: 6px 0;
+    }
+
+    .match-card {
+      position: relative;
+      flex: 1;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 3.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      touch-action: none;
+    }
+
+    .match-card.left-card {
+      padding: clamp(12px, 1.8vh, 22px) clamp(32px, 3vw, 44px) clamp(12px, 1.8vh, 22px) clamp(18px, 2vw, 28px);
+      justify-content: center;
+      text-align: center;
+    }
+
+    .match-card.right-card {
+      padding: clamp(12px, 1.8vh, 22px) clamp(18px, 2vw, 28px) clamp(12px, 1.8vh, 22px) clamp(32px, 3vw, 44px);
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .left-card .card-text {
+      font-size: clamp(20px, 2.3vw, 28px);
+      font-weight: 900;
+      color: var(--navy-dark);
+      line-height: 1.3;
+    }
+
+    .right-card .card-text {
+      font-size: clamp(16px, 1.75vw, 22px);
+      font-weight: 700;
+      color: var(--slate-800);
+      line-height: 1.48;
+    }
+
+    /* 選取與拖曳高亮狀態 */
+    .match-card.selected {
+      border-color: var(--amber);
+      background: #fffbeb;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35), var(--shadow-card);
+      transform: scale(1.02);
+    }
+
+    .match-card.drag-over {
+      border-color: #38bdf8;
+      background: #f0f9ff;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.4), var(--shadow-card);
+      transform: scale(1.025);
+    }
+
+    /* 已連線的卡片邊框色 */
+    .match-card.conn-0 { border-color: var(--line-0); background: #eff6ff; }
+    .match-card.conn-1 { border-color: var(--line-1); background: #fffbeb; }
+    .match-card.conn-2 { border-color: var(--line-2); background: #ecfdf5; }
+
+    /* 連線圓點 */
+    .anchor-dot {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--slate-100);
+      border: 4px solid var(--sky-blue);
+      transform: translateY(-50%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .left-card .anchor-dot {
+      right: -12px;
+    }
+
+    .right-card .anchor-dot {
+      left: -12px;
+    }
+
+    .match-card.selected .anchor-dot,
+    .match-card.drag-over .anchor-dot {
+      transform: translateY(-50%) scale(1.28);
+      background: var(--amber);
+      border-color: var(--white);
+    }
+
+    .match-card.conn-0 .anchor-dot { background: var(--line-0); border-color: var(--white); }
+    .match-card.conn-1 .anchor-dot { background: var(--line-1); border-color: var(--white); }
+    .match-card.conn-2 .anchor-dot { background: var(--line-2); border-color: var(--white); }
+
+    /* 底部操作列 */
+    .game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 2.5vw, 32px);
+      flex-shrink: 0;
+      padding-bottom: 4px;
+    }
+
+    .btn-action {
+      min-width: clamp(160px, 20vw, 240px);
+      padding: clamp(12px, 1.7vh, 16px) clamp(24px, 3vw, 38px);
+      border-radius: 999px;
+      border: none;
+      font-size: clamp(17px, 1.9vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-action:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-clear:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: var(--white);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-submit:disabled {
+      background: rgba(148, 163, 184, 0.38);
+      color: rgba(255, 255, 255, 0.6);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       結果彈窗 (過關 / 時間到)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 30, 58, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: 30px;
+      width: 100%;
+      max-width: 640px;
+      padding: clamp(26px, 4vh, 42px) clamp(24px, 4vw, 44px);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: popIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.86); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-icon.success {
+      background: #d1fae5;
+      color: var(--emerald-dark);
+    }
+
+    .modal-icon.timeout {
+      background: #fee2e2;
+      color: var(--danger-dark);
+    }
+
+    .modal-title {
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 900;
+      color: var(--navy-dark);
+    }
+
+    .modal-time-badge {
+      background: var(--sky-light);
+      color: var(--sky-blue);
+      padding: 6px 20px;
+      border-radius: 999px;
+      font-size: clamp(16px, 1.8vw, 20px);
+      font-weight: 800;
+    }
+
+    .modal-message {
+      font-size: clamp(17px, 2vw, 22px);
+      color: var(--slate-600);
+      line-height: 1.55;
+      font-weight: 700;
+      background: var(--slate-50);
+      border: 2px dashed var(--slate-200);
+      border-radius: 18px;
+      padding: 16px 22px;
+      width: 100%;
+    }
+
+    .modal-message.highlight-prize {
+      background: #fffbeb;
+      border-color: var(--amber);
+      color: #92400e;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .modal-btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 15px 24px;
+      border-radius: 999px;
+      border: none;
+      font-size: clamp(16px, 1.8vw, 20px);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: var(--white);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .modal-btn-secondary {
+      background: var(--slate-100);
+      color: var(--slate-800);
+      border: 2px solid var(--slate-200);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-bg"></div>
+
+  <!-- ========================================================================
+       畫面一：主選單 (類別選擇)
+       ======================================================================== -->
+  <section id="home-screen" class="screen active">
+    <header class="home-header">
+      <div class="badge-pill">
+        <!-- 飛機 SVG 圖示 -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>
+        飛航安全教育扎根與文化交流體驗
+      </div>
+      <h1 class="home-title">桃園國際機場｜機場單位大解析</h1>
+      <p class="home-subtitle">機場職能連連看・30 秒快速集章挑戰</p>
+    </header>
+
+    <div class="category-grid">
+      <!-- 類別一：機場處室連連看 -->
+      <button type="button" class="category-card cat-dept" id="btn-cat-dept">
+        <div class="cat-icon-wrap">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 3v18"/>
+            <path d="M14 8h3"/>
+            <path d="M14 12h3"/>
+            <path d="M14 16h3"/>
+            <path d="M6 8h.01"/>
+            <path d="M6 12h.01"/>
+            <path d="M6 16h.01"/>
+          </svg>
+        </div>
+        <div class="cat-title">機場處室連連看</div>
+        <div class="cat-desc">認識桃園機場 14 大核心處室<br>隨機抽出 3 題進行限時配對</div>
+        <div class="cat-cta">
+          開始挑戰
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- 類別二：航務處大小事 -->
+      <button type="button" class="category-card cat-ops" id="btn-cat-ops">
+        <div class="cat-icon-wrap">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div class="cat-title">航務處大小事</div>
+        <div class="cat-desc">探索空側跑道與飛安守護日常<br>隨機抽出 3 題進行限時配對</div>
+        <div class="cat-cta">
+          開始挑戰
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </div>
+      </button>
+    </div>
+
+    <footer class="home-footer">請選擇上方任一主題開始 30 秒集章挑戰</footer>
+  </section>
+
+  <!-- ========================================================================
+       畫面二：遊戲主舞台
+       ======================================================================== -->
+  <section id="game-screen" class="screen">
+    <!-- 頂部控制列 -->
+    <header class="game-topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn-icon-text" id="btn-back-home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          主選單
+        </button>
+        <div class="category-badge" id="game-category-title">機場處室連連看</div>
+      </div>
+
+      <div class="timer-box" id="timer-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"/>
+          <path d="M12 9v4l2 2"/>
+          <path d="M5 3 2 6"/>
+          <path d="m22 6-3-3"/>
+        </svg>
+        <span id="timer-text">30</span>s
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn-icon-text" id="btn-sound-toggle" aria-label="音效開關">
+          <svg id="icon-sound-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span id="sound-label">音效開</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 錯誤提示橫幅 -->
+    <div class="toast-banner" id="error-toast">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>配對有誤，請重新調整連線後再送出！</span>
+    </div>
+
+    <!-- 中央連連看舞台 -->
+    <main class="board-stage" id="board-stage">
+      <!-- 左欄卡片 -->
+      <div class="card-col" id="left-col"></div>
+
+      <!-- 中間留白 (由 SVG 覆蓋繪製貝茲曲線) -->
+      <div></div>
+
+      <!-- 右欄卡片 -->
+      <div class="card-col" id="right-col"></div>
+
+      <!-- SVG 連線層 -->
+      <svg class="svg-layer" id="svg-layer"></svg>
+    </main>
+
+    <!-- 底部按鈕列 -->
+    <footer class="game-footer">
+      <button type="button" class="btn-action btn-clear" id="btn-clear">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+        </svg>
+        清除連線
+      </button>
+
+      <button type="button" class="btn-action btn-submit" id="btn-submit" disabled>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        送出答案
+      </button>
+    </footer>
+  </section>
+
+  <!-- ========================================================================
+       結果彈窗 (過關 / 時間到)
+       ======================================================================== -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card">
+      <div class="modal-icon" id="modal-icon"></div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-time-badge" id="modal-time-badge" style="display:none;"></div>
+      <p class="modal-message" id="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-primary" id="btn-play-again">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span id="btn-play-again-text">再玩一次</span>
+        </button>
+        <button type="button" class="modal-btn modal-btn-secondary" id="btn-modal-home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          返回主選單
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+1. 完整題庫資料 (100% 內建離線使用)
+       ======================================================================== */
+    const QUESTION_BANK = {
+      dept: {
+        title: "機場處室連連看",
+        items: [
+          { id: 1, left: "航務處", right: "巡檢跑道清除異物、安排飛機停靠位置，並執行鳥擊防制與消防搶救。" },
+          { id: 2, left: "業務處", right: "督導航廈內免稅店、餐廳與地勤運作，並規劃公共藝術展演與聯外交通協調。" },
+          { id: 3, left: "營運安全處", right: "制定場站風險防範政策、調查重大意外案件，並統籌醫療中心與責任保險。" },
+          { id: 4, left: "營運控制中心", right: "全天候 24 小時進行中央監控、突發狀況通報，並管理國賓室與航廈電動車考照。" },
+          { id: 5, left: "資通處", right: "維護官網與軟硬體設備、建置智慧機場系統，並防範駭客入侵與網路攻擊。" },
+          { id: 6, left: "工程處", right: "負責第三航站區新建、跑滑道鋪面重整，以及空側排水與地面燈光系統建置。" },
+          { id: 7, left: "維護處", right: "檢修航廈建築、水電與機電空調，並在淹水或停電時第一時間搶修復原。" },
+          { id: 8, left: "公共事務暨行銷處", right: "擔任對外發言窗口、處理媒體公關與宣傳推廣，並受理影視拍攝與團體參訪申請。" },
+          { id: 9, left: "人力資源處", right: "辦理新進員工招募、薪酬福利發放、績效考核，以及安排在職教育訓練。" },
+          { id: 10, left: "總務處", right: "負責公文收發、公務車調派、辦公房舍管理，以及航廈清潔與景觀綠美化發包。" },
+          { id: 11, left: "財務處", right: "規劃資金籌措調度、研究機場各項收費費率，並掌管出納、現金與有價證券。" },
+          { id: 12, left: "會計處", right: "編製年度預算與決算、事前審核各項經費與契約，並處理日常帳務與報表。" },
+          { id: 13, left: "法律事務處", right: "處理訴訟與訴願糾紛、針對對外簽署的合約提供專業意見，並彙整相關規章修正。" },
+          { id: 14, left: "政風處", right: "宣導廉潔防貪觀念、查察不法情事、維護公務機密，並辦理利益衝突迴避申報。" }
+        ]
+      },
+      ops: {
+        title: "航務處大小事",
+        items: [
+          { id: 1, left: "清除 FOD", right: "移除跑道上的螺絲、碎石等外來雜物，避免發動機吸入受損。" },
+          { id: 2, left: "鳥擊防制", right: "運用驅趕設備與生態管理，減少飛禽闖入起降區域的風險。" },
+          { id: 3, left: "Bay 位調度", right: "依據機型大小與時刻表，安排客貨機在機坪的專屬停靠空間。" },
+          { id: 4, left: "場面燈光巡檢", right: "每日確認指引飛機滑行與起降的各類照明設備是否正常發亮。" },
+          { id: 5, left: "道面狀況查核", right: "駕車檢視起降區域的柏油是否龜裂、積水，或指引油漆斑駁。" },
+          { id: 6, left: "空側駕照核發", right: "辦理筆試與實地路考，確認地勤人員具備管制區內開車的資格。" },
+          { id: 7, left: "地勤違規稽查", right: "不定期在機坪攔檢作業車輛，執行酒測並取締超速行為。" },
+          { id: 8, left: "故障機排除", right: "遇航空器拋錨卡在跑道時，第一時間指揮拖離並恢復起降。" },
+          { id: 9, left: "機場消防搶救", right: "操作特種水箱車與泡沫設備，應對機體起火或緊急醫療狀況。" },
+          { id: 10, left: "航油供應管理", right: "監控地下管線與儲槽運作，確保每班飛機起飛前都能順利補給燃料。" },
+          { id: 11, left: "航空噪音監測", right: "透過周邊收音設備，長期收集並分析飛機經過時產生的分貝數據。" },
+          { id: 12, left: "緊急應變演練", right: "定期模擬空難或地面擦撞等突發事故，測試各單位的橫向聯繫與處置。" }
+        ]
+      }
+    };
+
+    const LINE_COLORS = ["#2563eb", "#f59e0b", "#10b981"];
+    const TOTAL_SECONDS = 30;
+    const QUESTIONS_PER_ROUND = 3;
+
+    /* ========================================================================
+2. 純 Web Audio API 合成音效 (無需外部音檔)
+       ======================================================================== */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {
+        // 忽略瀏覽器音效限制錯誤
+      }
+    }
+
+    function playConnectSound() {
+      playTone(523.25, 0.12, "triangle", 0.15, 0);
+      playTone(659.25, 0.15, "triangle", 0.15, 0.06);
+    }
+
+    function playErrorSound() {
+      playTone(220, 0.16, "sawtooth", 0.12, 0);
+      playTone(175, 0.24, "sawtooth", 0.12, 0.14);
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 0.14, "triangle", 0.16, 0);
+      playTone(659.25, 0.14, "triangle", 0.16, 0.1);
+      playTone(783.99, 0.16, "triangle", 0.16, 0.2);
+      playTone(1046.5, 0.38, "triangle", 0.18, 0.3);
+    }
+
+    /* ========================================================================
+3. 遊戲狀態管理
+       ======================================================================== */
+    let currentCategoryKey = "dept";
+    let leftItems = [];
+    let rightItems = [];
+    // connections: Map<leftIndex, rightIndex>
+    let connections = new Map();
+    let selectedCard = null; // { side: 'left'|'right', index: number }
+
+    // 計時器狀態
+    let timeLeft = TOTAL_SECONDS;
+    let timerInterval = null;
+    let isGameActive = false;
+    let toastTimer = null;
+
+    // 拖曳狀態 (同時支援點擊與手指拖曳拉線)
+    let dragState = {
+      active: false,
+      isDragging: false,
+      pointerId: null,
+      startSide: null,
+      startIndex: null,
+      startX: 0,
+      startY: 0,
+      hoveredTarget: null
+    };
+
+    /* ========================================================================
+4. DOM 參照
+       ======================================================================== */
+    const homeScreen = document.getElementById("home-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const gameCategoryTitle = document.getElementById("game-category-title");
+    const timerBox = document.getElementById("timer-box");
+    const timerText = document.getElementById("timer-text");
+    const boardStage = document.getElementById("board-stage");
+    const leftCol = document.getElementById("left-col");
+    const rightCol = document.getElementById("right-col");
+    const svgLayer = document.getElementById("svg-layer");
+    const btnClear = document.getElementById("btn-clear");
+    const btnSubmit = document.getElementById("btn-submit");
+    const errorToast = document.getElementById("error-toast");
+
+    const resultModal = document.getElementById("result-modal");
+    const modalIcon = document.getElementById("modal-icon");
+    const modalTitle = document.getElementById("modal-title");
+    const modalTimeBadge = document.getElementById("modal-time-badge");
+    const modalMessage = document.getElementById("modal-message");
+    const btnPlayAgainText = document.getElementById("btn-play-again-text");
+
+    /* ========================================================================
+5. 工具函式
+       ======================================================================== */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(screenEl) {
+      homeScreen.classList.remove("active");
+      gameScreen.classList.remove("active");
+      screenEl.classList.add("active");
+    }
+
+    function hideErrorToast() {
+      if (toastTimer) clearTimeout(toastTimer);
+      errorToast.classList.remove("show");
+    }
+
+    function showErrorToast() {
+      hideErrorToast();
+      errorToast.classList.add("show");
+      toastTimer = setTimeout(() => {
+        errorToast.classList.remove("show");
+      }, 2400);
+    }
+
+    /* ========================================================================
+6. 遊戲初始化與流程控制
+       ======================================================================== */
+    function startGame(categoryKey) {
+      currentCategoryKey = categoryKey;
+      const bank = QUESTION_BANK[categoryKey];
+      gameCategoryTitle.textContent = bank.title;
+
+      // 隨機抽取 3 題，右欄重新洗牌
+      const picked = shuffleArray(bank.items).slice(0, QUESTIONS_PER_ROUND);
+      leftItems = picked;
+      rightItems = shuffleArray(picked);
+
+      // 重置狀態
+      connections.clear();
+      selectedCard = null;
+      resetDragState();
+      hideErrorToast();
+      resultModal.classList.remove("active");
+
+      // 渲染卡片
+      renderCards();
+      showScreen(gameScreen);
+
+      // 啟動計時器
+      timeLeft = TOTAL_SECONDS;
+      isGameActive = true;
+      updateTimerUI();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!isGameActive) return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          handleTimeout();
+        }
+      }, 1000);
+
+      // 確保版面完成後繪製 SVG
+      requestAnimationFrame(() => {
+        renderConnections();
+      });
+    }
+
+    function updateTimerUI() {
+      timerText.textContent = Math.max(0, timeLeft);
+      if (timeLeft <= 10) {
+        timerBox.classList.add("urgent");
+      } else {
+        timerBox.classList.remove("urgent");
+      }
+    }
+
+    function renderCards() {
+      leftCol.innerHTML = "";
+      rightCol.innerHTML = "";
+
+      leftItems.forEach((item, idx) => {
+        const card = createCardElement("left", idx, item.left);
+        leftCol.appendChild(card);
+      });
+
+      rightItems.forEach((item, idx) => {
+        const card = createCardElement("right", idx, item.right);
+        rightCol.appendChild(card);
+      });
+
+      updateSubmitButton();
+    }
+
+    function createCardElement(side, index, text) {
+      const card = document.createElement("div");
+      card.className = `match-card ${side}-card`;
+      card.dataset.side = side;
+      card.dataset.index = String(index);
+
+      const textEl = document.createElement("div");
+      textEl.className = "card-text";
+      textEl.textContent = text;
+
+      const dot = document.createElement("div");
+      dot.className = "anchor-dot";
+
+      card.appendChild(textEl);
+      card.appendChild(dot);
+
+      card.addEventListener("pointerdown", onCardPointerDown);
+      return card;
+    }
+
+    function getCardEl(side, index) {
+      const col = side === "left" ? leftCol : rightCol;
+      return col.querySelector(`.match-card[data-index="${index}"]`);
+    }
+
+    /* ========================================================================
+7. 雙模式無縫操作 (點擊連線 + 手指／滑鼠拖曳拉線)
+       ======================================================================== */
+    function onCardPointerDown(e) {
+      if (!isGameActive) return;
+      // 只處理主按鍵或觸控
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+
+      e.preventDefault();
+      const card = e.currentTarget;
+      const side = card.dataset.side;
+      const index = Number(card.dataset.index);
+
+      dragState = {
+        active: true,
+        isDragging: false,
+        pointerId: e.pointerId,
+        startSide: side,
+        startIndex: index,
+        startX: e.clientX,
+        startY: e.clientY,
+        hoveredTarget: null
+      };
+    }
+
+    function onWindowPointerMove(e) {
+      if (!dragState.active || e.pointerId !== dragState.pointerId || !isGameActive) return;
+
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      const dist = Math.hypot(dx, dy);
+
+      // 移動超過 8px 視為進入拖曳模式
+      if (!dragState.isDragging && dist > 8) {
+        dragState.isDragging = true;
+        // 拖曳開始時取消既有點擊選取狀態，改為高亮起點卡片
+        selectedCard = { side: dragState.startSide, index: dragState.startIndex };
+        updateCardHighlights();
+      }
+
+      if (dragState.isDragging) {
+        e.preventDefault();
+        drawPreviewLine(dragState.startSide, dragState.startIndex, e.clientX, e.clientY);
+        updateDragHoverTarget(e.clientX, e.clientY);
+      }
+    }
+
+    function onWindowPointerUp(e) {
+      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+
+      const wasDragging = dragState.isDragging;
+      const startSide = dragState.startSide;
+      const startIndex = dragState.startIndex;
+
+      clearPreviewLine();
+      clearDragHoverHighlight();
+
+      if (isGameActive) {
+        if (wasDragging) {
+          // 拖曳模式放開：檢查指標下方是否為對面卡片
+          const targetCard = findOppositeCardAt(e.clientX, e.clientY, startSide);
+          if (targetCard) {
+            const targetIndex = Number(targetCard.dataset.index);
+            if (startSide === "left") {
+              createConnection(startIndex, targetIndex);
+            } else {
+              createConnection(targetIndex, startIndex);
+            }
+          }
+          selectedCard = null;
+          updateCardHighlights();
+        } else {
+          // 點擊模式：處理點選與配對
+          handleCardClick(startSide, startIndex);
+        }
+      }
+
+      resetDragState();
+    }
+
+    function resetDragState() {
+      dragState = {
+        active: false,
+        isDragging: false,
+        pointerId: null,
+        startSide: null,
+        startIndex: null,
+        startX: 0,
+        startY: 0,
+        hoveredTarget: null
+      };
+    }
+
+    function handleCardClick(side, index) {
+      if (!selectedCard) {
+        selectedCard = { side, index };
+        updateCardHighlights();
+        return;
+      }
+
+      // 點擊同一張卡片：取消選取
+      if (selectedCard.side === side && selectedCard.index === index) {
+        selectedCard = null;
+        updateCardHighlights();
+        return;
+      }
+
+      // 點擊同側另一張卡片：切換選取
+      if (selectedCard.side === side) {
+        selectedCard = { side, index };
+        updateCardHighlights();
+        return;
+      }
+
+      // 點擊對面卡片：建立連線
+      if (selectedCard.side === "left") {
+        createConnection(selectedCard.index, index);
+      } else {
+        createConnection(index, selectedCard.index);
+      }
+      selectedCard = null;
+      updateCardHighlights();
+    }
+
+    function findOppositeCardAt(clientX, clientY, startSide) {
+      const el = document.elementFromPoint(clientX, clientY);
+      if (!el) return null;
+      const card = el.closest(".match-card");
+      if (!card) return null;
+      if (card.dataset.side === startSide) return null;
+      return card;
+    }
+
+    function updateDragHoverTarget(clientX, clientY) {
+      const target = findOppositeCardAt(clientX, clientY, dragState.startSide);
+      if (dragState.hoveredTarget !== target) {
+        clearDragHoverHighlight();
+        if (target) {
+          target.classList.add("drag-over");
+          dragState.hoveredTarget = target;
+        }
+      }
+    }
+
+    function clearDragHoverHighlight() {
+      if (dragState.hoveredTarget) {
+        dragState.hoveredTarget.classList.remove("drag-over");
+        dragState.hoveredTarget = null;
+      }
+    }
+
+    /* ========================================================================
+8. 連線管理與 SVG 貝茲曲線繪製
+       ======================================================================== */
+    function createConnection(leftIndex, rightIndex) {
+      // 若右邊卡片已被其他左卡連線，先移除舊連線 (直覺覆蓋)
+      for (const [lIdx, rIdx] of connections.entries()) {
+        if (rIdx === rightIndex) {
+          connections.delete(lIdx);
+          break;
+        }
+      }
+      // 設定新連線 (若左卡已有舊線也會自動覆蓋)
+      connections.set(leftIndex, rightIndex);
+      playConnectSound();
+      renderConnections();
+      updateSubmitButton();
+    }
+
+    function removeConnection(leftIndex) {
+      if (connections.has(leftIndex)) {
+        connections.delete(leftIndex);
+        renderConnections();
+        updateSubmitButton();
+      }
+    }
+
+    function clearAllConnections() {
+      connections.clear();
+      selectedCard = null;
+      renderConnections();
+      updateSubmitButton();
+    }
+
+    function updateCardHighlights() {
+      const allCards = boardStage.querySelectorAll(".match-card");
+      allCards.forEach(card => {
+        card.classList.remove("selected", "conn-0", "conn-1", "conn-2");
+      });
+
+      // 套用已連線色彩
+      for (const [lIdx, rIdx] of connections.entries()) {
+        const lCard = getCardEl("left", lIdx);
+        const rCard = getCardEl("right", rIdx);
+        if (lCard) lCard.classList.add(`conn-${lIdx}`);
+        if (rCard) rCard.classList.add(`conn-${lIdx}`);
+      }
+
+      // 套用目前選取狀態
+      if (selectedCard) {
+        const selEl = getCardEl(selectedCard.side, selectedCard.index);
+        if (selEl) selEl.classList.add("selected");
+      }
+    }
+
+    function getAnchorCoords(side, index) {
+      const card = getCardEl(side, index);
+      if (!card) return { x: 0, y: 0 };
+      const dot = card.querySelector(".anchor-dot");
+      const stageRect = boardStage.getBoundingClientRect();
+      const dotRect = dot.getBoundingClientRect();
+      return {
+        x: dotRect.left + dotRect.width / 2 - stageRect.left,
+        y: dotRect.top + dotRect.height / 2 - stageRect.top
+      };
+    }
+
+    function buildBezierPath(x1, y1, x2, y2) {
+      const dx = Math.abs(x2 - x1);
+      const cpOffset = Math.max(50, dx * 0.48);
+      const cp1x = x1 < x2 ? x1 + cpOffset : x1 - cpOffset;
+      const cp2x = x1 < x2 ? x2 - cpOffset : x2 + cpOffset;
+      return `M ${x1} ${y1} C ${cp1x} ${y1}, ${cp2x} ${y2}, ${x2} ${y2}`;
+    }
+
+    function renderConnections() {
+      updateCardHighlights();
+
+      // 保留 preview-path（如果正在拖曳中），重建所有已確認連線
+      const existingPreview = svgLayer.querySelector(".preview-path");
+      svgLayer.innerHTML = "";
+
+      for (const [lIdx, rIdx] of connections.entries()) {
+        const start = getAnchorCoords("left", lIdx);
+        const end = getAnchorCoords("right", rIdx);
+        const d = buildBezierPath(start.x, start.y, end.x, end.y);
+
+        // 透明寬點擊區，方便點擊既有線條直接取消
+        const hitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hitPath.setAttribute("d", d);
+        hitPath.setAttribute("class", "connection-hit-path");
+        hitPath.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (!isGameActive) return;
+          removeConnection(lIdx);
+        });
+
+        // 視覺連線
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", "connection-path");
+        path.setAttribute("stroke", LINE_COLORS[lIdx % LINE_COLORS.length]);
+
+        svgLayer.appendChild(hitPath);
+        svgLayer.appendChild(path);
+      }
+
+      if (existingPreview) {
+        svgLayer.appendChild(existingPreview);
+      }
+    }
+
+    function drawPreviewLine(startSide, startIndex, clientX, clientY) {
+      const start = getAnchorCoords(startSide, startIndex);
+      const stageRect = boardStage.getBoundingClientRect();
+      const endX = clientX - stageRect.left;
+      const endY = clientY - stageRect.top;
+      const d = buildBezierPath(start.x, start.y, endX, endY);
+
+      let preview = svgLayer.querySelector(".preview-path");
+      if (!preview) {
+        preview = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        preview.setAttribute("class", "preview-path");
+        svgLayer.appendChild(preview);
+      }
+      preview.setAttribute("d", d);
+    }
+
+    function clearPreviewLine() {
+      const preview = svgLayer.querySelector(".preview-path");
+      if (preview) preview.remove();
+    }
+
+    function updateSubmitButton() {
+      btnSubmit.disabled = connections.size < QUESTIONS_PER_ROUND;
+    }
+
+    /* ========================================================================
+9. 答案判定、過關與時間到處理
+       ======================================================================== */
+    function checkAnswers() {
+      if (!isGameActive || connections.size < QUESTIONS_PER_ROUND) return;
+
+      let allCorrect = true;
+      for (let lIdx = 0; lIdx < QUESTIONS_PER_ROUND; lIdx++) {
+        const rIdx = connections.get(lIdx);
+        if (rIdx === undefined || leftItems[lIdx].id !== rightItems[rIdx].id) {
+          allCorrect = false;
+          break;
+        }
+      }
+
+      if (allCorrect) {
+        handleSuccess();
+      } else {
+        // 錯誤時：畫面震動 + 錯誤提示，不揭露哪一題對錯，計時持續，可重複修改送出
+        playErrorSound();
+        showErrorToast();
+        boardStage.classList.remove("shake");
+        void boardStage.offsetWidth; // 觸發重繪以重播動畫
+        boardStage.classList.add("shake");
+      }
+    }
+
+    function handleSuccess() {
+      isGameActive = false;
+      clearInterval(timerInterval);
+      hideErrorToast();
+      playSuccessSound();
+
+      const elapsed = Math.max(1, TOTAL_SECONDS - timeLeft);
+
+      modalIcon.className = "modal-icon success";
+      modalIcon.innerHTML = `
+        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>`;
+      modalTitle.textContent = "挑戰成功！";
+      modalTimeBadge.style.display = "inline-block";
+      modalTimeBadge.textContent = `完成時間：${elapsed} 秒`;
+      modalMessage.className = "modal-message highlight-prize";
+      modalMessage.textContent = "恭喜完成挑戰！請與主視覺背板合照，即可獲得集章與紀念貼紙一枚！";
+      btnPlayAgainText.textContent = "再玩一次";
+
+      resultModal.classList.add("active");
+    }
+
+    function handleTimeout() {
+      isGameActive = false;
+      clearInterval(timerInterval);
+      hideErrorToast();
+      clearPreviewLine();
+      clearDragHoverHighlight();
+      resetDragState();
+      playErrorSound();
+
+      modalIcon.className = "modal-icon timeout";
+      modalIcon.innerHTML = `
+        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"/>
+          <path d="M12 9v4l2 2"/>
+          <path d="M5 3 2 6"/>
+          <path d="m22 6-3-3"/>
+        </svg>`;
+      modalTitle.textContent = "時間到！";
+      modalTimeBadge.style.display = "none";
+      modalMessage.className = "modal-message";
+      modalMessage.textContent = "時間到！差一點就成功了，再挑戰一次吧！";
+      btnPlayAgainText.textContent = "再挑戰一次";
+
+      resultModal.classList.add("active");
+    }
+
+    function returnToHome() {
+      isGameActive = false;
+      clearInterval(timerInterval);
+      hideErrorToast();
+      resultModal.classList.remove("active");
+      showScreen(homeScreen);
+    }
+
+    /* ========================================================================
+10. 事件綁定與視窗縮放自動重算
+       ======================================================================== */
+    document.getElementById("btn-cat-dept").addEventListener("click", () => startGame("dept"));
+    document.getElementById("btn-cat-ops").addEventListener("click", () => startGame("ops"));
+    document.getElementById("btn-back-home").addEventListener("click", returnToHome);
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (isGameActive) clearAllConnections();
+    });
+    document.getElementById("btn-submit").addEventListener("click", checkAnswers);
+    document.getElementById("btn-play-again").addEventListener("click", () => startGame(currentCategoryKey));
+    document.getElementById("btn-modal-home").addEventListener("click", returnToHome);
+
+    // 音效開關
+    document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("icon-sound-on").style.display = soundEnabled ? "block" : "none";
+      document.getElementById("icon-sound-off").style.display = soundEnabled ? "none" : "block";
+      document.getElementById("sound-label").textContent = soundEnabled ? "音效開" : "已靜音";
+      if (soundEnabled) playTone(587.33, 0.1, "triangle", 0.12, 0);
+    });
+
+    // 全域指標事件 (支援手指拖曳超出卡片範圍)
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: false });
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+
+    // 視窗縮放或平板旋轉時自動重算 SVG 座標
+    const handleResize = () => {
+      if (gameScreen.classList.contains("active")) {
+        renderConnections();
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", () => setTimeout(handleResize, 120));
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(boardStage);
+    }
+  </script>
+</body>
+</html>
