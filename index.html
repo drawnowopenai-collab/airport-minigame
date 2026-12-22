@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>桃園國際機場｜機場職能連連看</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="機場職能連連看">
   <style>
-    /* ==========================================================================
-       全域變數與基礎設定 (100% 離線系統字體與航空視覺配色)
-       ========================================================================== */
     :root {
       --navy-dark: #091e3a;
       --navy-main: #0f2c59;
@@ -29,19 +27,16 @@
       --slate-400: #94a3b8;
       --slate-600: #475569;
       --slate-800: #1e293b;
-
-      /* 三組連線專屬高辨識度色彩 */
-      --line-0: #2563eb; /* 亮藍 */
-      --line-1: #f59e0b; /* 琥珀橘 */
-      --line-2: #10b981; /* 翡翠綠 */
-
+      --line-0: #2563eb;
+      --line-1: #f59e0b;
+      --line-2: #10b981;
       --radius-lg: 20px;
       --radius-md: 14px;
       --shadow-card: 0 8px 24px rgba(9, 30, 58, 0.12);
       --shadow-btn: 0 6px 16px rgba(9, 30, 58, 0.22);
     }
 
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -51,8 +46,10 @@
     }
 
     html, body {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       background-color: var(--navy-dark);
@@ -60,7 +57,6 @@
       touch-action: none;
     }
 
-    /* 航空雷達與跑道質感背景 */
     .app-bg {
       position: fixed;
       inset: 0;
@@ -72,7 +68,6 @@
       overflow: hidden;
     }
 
-    /* 背景裝飾跑道虛線 */
     .app-bg::after {
       content: "";
       position: absolute;
@@ -84,28 +79,30 @@
       pointer-events: none;
     }
 
-    /* 畫面容器管理 */
     .screen {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: 1;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       display: none;
       flex-direction: column;
+      overflow: hidden;
     }
 
     .screen.active {
       display: flex;
     }
 
-    /* ==========================================================================
-       主畫面 (開始頁)
-       ========================================================================== */
     #home-screen {
       align-items: center;
       justify-content: center;
-      padding: clamp(16px, 3vh, 36px) clamp(20px, 4vw, 60px);
-      gap: clamp(18px, 3.5vh, 36px);
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(24px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-left));
+      gap: clamp(16px, 3vh, 32px);
     }
 
     .home-header {
@@ -126,7 +123,7 @@
       font-size: clamp(13px, 1.5vw, 17px);
       font-weight: 700;
       letter-spacing: 0.08em;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .home-title {
@@ -135,7 +132,7 @@
       letter-spacing: 0.04em;
       line-height: 1.25;
       text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .home-subtitle {
@@ -148,9 +145,9 @@
     .category-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(20px, 3vw, 40px);
+      gap: clamp(18px, 3vw, 38px);
       width: 100%;
-      max-width: 980px;
+      max-width: 960px;
     }
 
     .category-card {
@@ -158,12 +155,12 @@
       background: rgba(255, 255, 255, 0.96);
       border: 3px solid transparent;
       border-radius: 26px;
-      padding: clamp(22px, 3.5vh, 38px) clamp(20px, 2.8vw, 34px);
+      padding: clamp(20px, 3vh, 36px) clamp(18px, 2.6vw, 32px);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 14px;
+      gap: 12px;
       cursor: pointer;
       box-shadow: 0 14px 36px rgba(5, 16, 36, 0.35);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -189,13 +186,13 @@
     }
 
     .cat-icon-wrap {
-      width: clamp(68px, 8vw, 92px);
-      height: clamp(68px, 8vw, 92px);
+      width: clamp(64px, 7.5vw, 90px);
+      height: clamp(64px, 7.5vw, 90px);
       border-radius: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .cat-dept .cat-icon-wrap {
@@ -222,8 +219,8 @@
     }
 
     .cat-cta {
-      margin-top: 6px;
-      padding: 12px 28px;
+      margin-top: 4px;
+      padding: 11px 28px;
       border-radius: 999px;
       font-size: clamp(15px, 1.5vw, 19px);
       font-weight: 800;
@@ -249,31 +246,35 @@
       letter-spacing: 0.04em;
     }
 
-    /* ==========================================================================
-       遊戲畫面 (橫向雙欄連連看)
-       ========================================================================== */
     #game-screen {
-      padding: clamp(10px, 1.8vh, 18px) clamp(16px, 2.6vw, 34px);
-      gap: clamp(10px, 1.6vh, 16px);
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      gap: clamp(8px, 1.4vh, 14px);
     }
 
-    /* 頂部資訊列 */
     .game-topbar {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
+      gap: 10px;
       background: rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 18px;
-      padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.8vw, 22px);
+      padding: clamp(7px, 1.1vh, 11px) clamp(12px, 1.6vw, 20px);
       flex-shrink: 0;
+      min-width: 0;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .btn-icon-text {
@@ -284,10 +285,12 @@
       color: var(--white);
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       border-radius: 12px;
-      padding: 8px 14px;
-      font-size: clamp(14px, 1.4vw, 17px);
+      padding: 7px 13px;
+      font-size: clamp(13px, 1.4vw, 17px);
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background 0.15s, transform 0.12s;
     }
 
@@ -298,29 +301,30 @@
 
     .category-badge {
       color: #fde68a;
-      font-size: clamp(16px, 1.9vw, 22px);
+      font-size: clamp(15px, 1.8vw, 22px);
       font-weight: 800;
       letter-spacing: 0.04em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
 
-    /* 倒數計時器 */
     .timer-box {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: var(--white);
       color: var(--navy-dark);
-      padding: 6px 24px;
+      padding: 5px 22px;
       border-radius: 999px;
-      font-size: clamp(20px, 2.5vw, 30px);
+      font-size: clamp(19px, 2.4vw, 28px);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
       border: 3px solid var(--amber);
       transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+      white-space: nowrap;
     }
 
     .timer-box.urgent {
@@ -340,19 +344,19 @@
       justify-content: flex-end;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
-    /* 錯誤提示橫幅 (不佔空間，浮動於遊戲區上方中央) */
     .toast-banner {
       position: fixed;
-      top: clamp(72px, 11vh, 96px);
+      top: clamp(68px, 11vh, 92px);
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
       background: var(--danger);
       color: var(--white);
-      padding: 12px 28px;
+      padding: 12px 26px;
       border-radius: 999px;
-      font-size: clamp(16px, 1.8vw, 21px);
+      font-size: clamp(15px, 1.8vw, 21px);
       font-weight: 800;
       box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45);
       border: 2px solid #fecaca;
@@ -371,14 +375,15 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 中央連連看區域 */
     .board-stage {
       position: relative;
       flex: 1;
       min-height: 0;
+      min-width: 0;
       display: grid;
-      grid-template-columns: minmax(220px, 32%) 1fr minmax(300px, 46%);
+      grid-template-columns: minmax(0, 30%) minmax(64px, 1fr) minmax(0, 48%);
       align-items: stretch;
+      overflow: hidden;
       touch-action: none;
     }
 
@@ -393,7 +398,6 @@
       40%, 60% { transform: translateX(9px); }
     }
 
-    /* SVG 連線畫布層 */
     .svg-layer {
       position: absolute;
       inset: 0;
@@ -430,19 +434,22 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
     }
 
-    /* 左右卡片欄位 */
     .card-col {
       display: flex;
       flex-direction: column;
       justify-content: space-around;
-      gap: clamp(12px, 2vh, 22px);
+      gap: clamp(10px, 1.6vh, 18px);
       z-index: 5;
-      padding: 6px 0;
+      padding: 6px;
+      min-height: 0;
+      min-width: 0;
     }
 
     .match-card {
       position: relative;
       flex: 1;
+      min-height: 0;
+      min-width: 0;
       background: var(--white);
       border-radius: var(--radius-lg);
       border: 3.5px solid rgba(255, 255, 255, 0.9);
@@ -455,52 +462,51 @@
     }
 
     .match-card.left-card {
-      padding: clamp(12px, 1.8vh, 22px) clamp(32px, 3vw, 44px) clamp(12px, 1.8vh, 22px) clamp(18px, 2vw, 28px);
+      padding: clamp(10px, 1.5vh, 20px) clamp(26px, 2.5vw, 38px) clamp(10px, 1.5vh, 20px) clamp(14px, 1.6vw, 24px);
       justify-content: center;
       text-align: center;
     }
 
     .match-card.right-card {
-      padding: clamp(12px, 1.8vh, 22px) clamp(18px, 2vw, 28px) clamp(12px, 1.8vh, 22px) clamp(32px, 3vw, 44px);
+      padding: clamp(10px, 1.5vh, 20px) clamp(14px, 1.6vw, 24px) clamp(10px, 1.5vh, 20px) clamp(26px, 2.5vw, 38px);
       justify-content: flex-start;
       text-align: left;
     }
 
     .left-card .card-text {
-      font-size: clamp(20px, 2.3vw, 28px);
+      font-size: clamp(18px, 2.2vw, 28px);
       font-weight: 900;
       color: var(--navy-dark);
       line-height: 1.3;
+      overflow-wrap: break-word;
     }
 
     .right-card .card-text {
-      font-size: clamp(16px, 1.75vw, 22px);
+      font-size: clamp(14px, 1.6vw, 21px);
       font-weight: 700;
       color: var(--slate-800);
-      line-height: 1.48;
+      line-height: 1.42;
+      overflow-wrap: break-word;
     }
 
-    /* 選取與拖曳高亮狀態 */
     .match-card.selected {
       border-color: var(--amber);
       background: #fffbeb;
       box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35), var(--shadow-card);
-      transform: scale(1.02);
+      transform: scale(1.015);
     }
 
     .match-card.drag-over {
       border-color: #38bdf8;
       background: #f0f9ff;
       box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.4), var(--shadow-card);
-      transform: scale(1.025);
+      transform: scale(1.02);
     }
 
-    /* 已連線的卡片邊框色 */
     .match-card.conn-0 { border-color: var(--line-0); background: #eff6ff; }
     .match-card.conn-1 { border-color: var(--line-1); background: #fffbeb; }
     .match-card.conn-2 { border-color: var(--line-2); background: #ecfdf5; }
 
-    /* 連線圓點 */
     .anchor-dot {
       position: absolute;
       top: 50%;
@@ -516,13 +522,8 @@
       pointer-events: none;
     }
 
-    .left-card .anchor-dot {
-      right: -12px;
-    }
-
-    .right-card .anchor-dot {
-      left: -12px;
-    }
+    .left-card .anchor-dot { right: -12px; }
+    .right-card .anchor-dot { left: -12px; }
 
     .match-card.selected .anchor-dot,
     .match-card.drag-over .anchor-dot {
@@ -535,22 +536,21 @@
     .match-card.conn-1 .anchor-dot { background: var(--line-1); border-color: var(--white); }
     .match-card.conn-2 .anchor-dot { background: var(--line-2); border-color: var(--white); }
 
-    /* 底部操作列 */
     .game-footer {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: clamp(16px, 2.5vw, 32px);
       flex-shrink: 0;
-      padding-bottom: 4px;
+      padding: 2px 0 4px;
     }
 
     .btn-action {
-      min-width: clamp(160px, 20vw, 240px);
-      padding: clamp(12px, 1.7vh, 16px) clamp(24px, 3vw, 38px);
+      min-width: clamp(150px, 19vw, 230px);
+      padding: clamp(10px, 1.4vh, 15px) clamp(22px, 2.8vw, 36px);
       border-radius: 999px;
       border: none;
-      font-size: clamp(17px, 1.9vw, 22px);
+      font-size: clamp(16px, 1.8vw, 21px);
       font-weight: 900;
       letter-spacing: 0.06em;
       cursor: pointer;
@@ -559,11 +559,10 @@
       justify-content: center;
       gap: 10px;
       transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
     }
 
-    .btn-action:active:not(:disabled) {
-      transform: scale(0.96);
-    }
+    .btn-action:active:not(:disabled) { transform: scale(0.96); }
 
     .btn-clear {
       background: rgba(255, 255, 255, 0.16);
@@ -571,9 +570,7 @@
       border: 2px solid rgba(255, 255, 255, 0.35);
     }
 
-    .btn-clear:active {
-      background: rgba(255, 255, 255, 0.28);
-    }
+    .btn-clear:active { background: rgba(255, 255, 255, 0.28); }
 
     .btn-submit {
       background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
@@ -588,14 +585,12 @@
       cursor: not-allowed;
     }
 
-    /* ==========================================================================
-       結果彈窗 (過關 / 時間到)
-       ========================================================================== */
     .modal-overlay {
       position: fixed;
       inset: 0;
       background: rgba(9, 30, 58, 0.78);
       backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -642,11 +637,6 @@
       justify-content: center;
     }
 
-    .modal-icon.success {
-      background: #d1fae5;
-      color: var(--emerald-dark);
-    }
-
     .modal-icon.timeout {
       background: #fee2e2;
       color: var(--danger-dark);
@@ -656,15 +646,6 @@
       font-size: clamp(26px, 3.2vw, 36px);
       font-weight: 900;
       color: var(--navy-dark);
-    }
-
-    .modal-time-badge {
-      background: var(--sky-light);
-      color: var(--sky-blue);
-      padding: 6px 20px;
-      border-radius: 999px;
-      font-size: clamp(16px, 1.8vw, 20px);
-      font-weight: 800;
     }
 
     .modal-message {
@@ -677,12 +658,6 @@
       border-radius: 18px;
       padding: 16px 22px;
       width: 100%;
-    }
-
-    .modal-message.highlight-prize {
-      background: #fffbeb;
-      border-color: var(--amber);
-      color: #92400e;
     }
 
     .modal-actions {
@@ -710,9 +685,7 @@
       transition: transform 0.14s ease;
     }
 
-    .modal-btn:active {
-      transform: scale(0.96);
-    }
+    .modal-btn:active { transform: scale(0.96); }
 
     .modal-btn-primary {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -725,18 +698,261 @@
       color: var(--slate-800);
       border: 2px solid var(--slate-200);
     }
+
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(22px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(22px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+        linear-gradient(135deg, #06152b 0%, #0d2a56 50%, #143f7d 100%);
+      overflow: hidden;
+    }
+
+    .success-overlay.active {
+      display: flex;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .success-sunburst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 160vmax;
+      height: 160vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(253, 224, 71, 0.06) 0deg 10deg,
+        transparent 10deg 24deg
+      );
+      animation: spinSlow 36s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .success-frame {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      max-width: 1120px;
+      max-height: 760px;
+      border-radius: 34px;
+      background: rgba(9, 30, 58, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 3px solid rgba(251, 191, 36, 0.72);
+      box-shadow:
+        0 0 0 10px rgba(251, 191, 36, 0.12),
+        0 28px 70px rgba(0, 0, 0, 0.55),
+        inset 0 0 40px rgba(251, 191, 36, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(20px, 3.6vh, 42px) clamp(22px, 3.6vw, 52px);
+      gap: clamp(10px, 2vh, 20px);
+      animation: popIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.2);
+      overflow: hidden;
+    }
+
+    .success-frame::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 24px;
+      border: 1.5px solid rgba(253, 224, 71, 0.35);
+      pointer-events: none;
+    }
+
+    .success-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px solid rgba(253, 224, 71, 0.6);
+      color: #fef08a;
+      font-size: clamp(13px, 1.5vw, 19px);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .success-emblem {
+      width: clamp(80px, 11.5vh, 124px);
+      height: clamp(80px, 11.5vh, 124px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 55%, #b45309 100%);
+      box-shadow:
+        0 0 36px rgba(251, 191, 36, 0.65),
+        0 10px 24px rgba(0, 0, 0, 0.4),
+        inset 0 2px 6px rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #451a03;
+      animation: emblemGlow 2.4s ease-in-out infinite alternate;
+      flex-shrink: 0;
+    }
+
+    @keyframes emblemGlow {
+      from { transform: scale(1); box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), 0 10px 24px rgba(0, 0, 0, 0.4); }
+      to { transform: scale(1.05); box-shadow: 0 0 48px rgba(253, 224, 71, 0.85), 0 12px 30px rgba(0, 0, 0, 0.45); }
+    }
+
+    .success-main-title {
+      font-size: clamp(42px, 6.8vw, 82px);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f59e0b 85%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .success-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .success-stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 9px 24px;
+      border-radius: 999px;
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .success-rank-pill {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: 1.5px solid #fef08a;
+      color: #ffffff;
+      padding: 9px 26px;
+      border-radius: 999px;
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+    }
+
+    .success-prize-box {
+      max-width: 780px;
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.96), rgba(253, 230, 138, 0.96));
+      color: #78350f;
+      border: 3px solid #f59e0b;
+      border-radius: 22px;
+      padding: clamp(13px, 2vh, 20px) clamp(22px, 3.2vw, 38px);
+      font-size: clamp(17px, 2.1vw, 25px);
+      font-weight: 900;
+      line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .stamp-pass {
+      position: absolute;
+      right: clamp(20px, 3.5vw, 56px);
+      top: clamp(20px, 4vh, 44px);
+      width: clamp(92px, 11.5vw, 138px);
+      height: clamp(92px, 11.5vw, 138px);
+      border-radius: 50%;
+      border: 5px double rgba(251, 191, 36, 0.92);
+      background: rgba(185, 28, 28, 0.82);
+      color: #fef08a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(14deg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      animation: stampSlam 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) 0.25s both;
+    }
+
+    .stamp-pass-main {
+      font-size: clamp(22px, 2.6vw, 32px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+
+    .stamp-pass-sub {
+      font-size: clamp(11px, 1.2vw, 14px);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      margin-top: 4px;
+      border-top: 1.5px solid rgba(254, 240, 138, 0.65);
+      padding-top: 4px;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(28deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1) rotate(14deg); opacity: 1; }
+    }
+
+    .btn-staff-home {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 70;
+      background: rgba(13, 42, 86, 0.45);
+      color: rgba(191, 219, 254, 0.22);
+      border: 1px solid rgba(191, 219, 254, 0.08);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-staff-home:active {
+      background: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.85);
+    }
   </style>
 </head>
 <body>
   <div class="app-bg"></div>
 
-  <!-- ========================================================================
-       畫面一：主選單 (類別選擇)
-       ======================================================================== -->
   <section id="home-screen" class="screen active">
     <header class="home-header">
       <div class="badge-pill">
-        <!-- 飛機 SVG 圖示 -->
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
         </svg>
@@ -747,7 +963,6 @@
     </header>
 
     <div class="category-grid">
-      <!-- 類別一：機場處室連連看 -->
       <button type="button" class="category-card cat-dept" id="btn-cat-dept">
         <div class="cat-icon-wrap">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -771,7 +986,6 @@
         </div>
       </button>
 
-      <!-- 類別二：航務處大小事 -->
       <button type="button" class="category-card cat-ops" id="btn-cat-ops">
         <div class="cat-icon-wrap">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -792,11 +1006,7 @@
     <footer class="home-footer">請選擇上方任一主題開始 30 秒集章挑戰</footer>
   </section>
 
-  <!-- ========================================================================
-       畫面二：遊戲主舞台
-       ======================================================================== -->
   <section id="game-screen" class="screen">
-    <!-- 頂部控制列 -->
     <header class="game-topbar">
       <div class="topbar-left">
         <button type="button" class="btn-icon-text" id="btn-back-home">
@@ -809,7 +1019,7 @@
       </div>
 
       <div class="timer-box" id="timer-box">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="13" r="8"/>
           <path d="M12 9v4l2 2"/>
           <path d="M5 3 2 6"/>
@@ -835,7 +1045,6 @@
       </div>
     </header>
 
-    <!-- 錯誤提示橫幅 -->
     <div class="toast-banner" id="error-toast">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"/>
@@ -845,22 +1054,13 @@
       <span>配對有誤，請重新調整連線後再送出！</span>
     </div>
 
-    <!-- 中央連連看舞台 -->
     <main class="board-stage" id="board-stage">
-      <!-- 左欄卡片 -->
       <div class="card-col" id="left-col"></div>
-
-      <!-- 中間留白 (由 SVG 覆蓋繪製貝茲曲線) -->
       <div></div>
-
-      <!-- 右欄卡片 -->
       <div class="card-col" id="right-col"></div>
-
-      <!-- SVG 連線層 -->
       <svg class="svg-layer" id="svg-layer"></svg>
     </main>
 
-    <!-- 底部按鈕列 -->
     <footer class="game-footer">
       <button type="button" class="btn-action btn-clear" id="btn-clear">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -878,14 +1078,10 @@
     </footer>
   </section>
 
-  <!-- ========================================================================
-       結果彈窗 (過關 / 時間到)
-       ======================================================================== -->
   <div class="modal-overlay" id="result-modal">
     <div class="modal-card">
       <div class="modal-icon" id="modal-icon"></div>
       <h2 class="modal-title" id="modal-title"></h2>
-      <div class="modal-time-badge" id="modal-time-badge" style="display:none;"></div>
       <p class="modal-message" id="modal-message"></p>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-btn-primary" id="btn-play-again">
@@ -893,7 +1089,7 @@
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
           </svg>
-          <span id="btn-play-again-text">再玩一次</span>
+          <span id="btn-play-again-text">再挑戰一次</span>
         </button>
         <button type="button" class="modal-btn modal-btn-secondary" id="btn-modal-home">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -906,10 +1102,51 @@
     </div>
   </div>
 
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-sunburst"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="success-frame">
+      <div class="stamp-pass">
+        <span class="stamp-pass-main">PASS</span>
+        <span class="stamp-pass-sub">飛安認證</span>
+      </div>
+
+      <div class="success-top-tag">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>
+        桃園國際機場｜飛航安全教育扎根與文化交流體驗
+      </div>
+
+      <div class="success-emblem">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </div>
+
+      <h2 class="success-main-title">挑戰成功！</h2>
+
+      <div class="success-stats-row">
+        <div class="success-stat-pill" id="success-category-pill">機場處室連連看</div>
+        <div class="success-stat-pill" id="success-time-pill">完成時間：12 秒</div>
+        <div class="success-rank-pill" id="success-rank-pill">✈️ 王牌塔台官</div>
+      </div>
+
+      <div class="success-prize-box">
+        恭喜完成挑戰！請與主視覺背板合照，即可獲得集章與紀念貼紙一枚！
+      </div>
+    </div>
+
+    <button type="button" class="btn-staff-home" id="btn-staff-home">返回主畫面</button>
+  </div>
+
   <script>
-    /* ========================================================================
-1. 完整題庫資料 (100% 內建離線使用)
-       ======================================================================== */
     const QUESTION_BANK = {
       dept: {
         title: "機場處室連連看",
@@ -953,9 +1190,6 @@
     const TOTAL_SECONDS = 30;
     const QUESTIONS_PER_ROUND = 3;
 
-    /* ========================================================================
-2. 純 Web Audio API 合成音效 (無需外部音檔)
-       ======================================================================== */
     let audioCtx = null;
     let soundEnabled = true;
 
@@ -983,18 +1217,14 @@
         const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-
         gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
         gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(ctx.currentTime + delay);
         osc.stop(ctx.currentTime + delay + duration + 0.02);
-      } catch (e) {
-        // 忽略瀏覽器音效限制錯誤
-      }
+      } catch (e) {}
     }
 
     function playConnectSound() {
@@ -1014,23 +1244,16 @@
       playTone(1046.5, 0.38, "triangle", 0.18, 0.3);
     }
 
-    /* ========================================================================
-3. 遊戲狀態管理
-       ======================================================================== */
     let currentCategoryKey = "dept";
     let leftItems = [];
     let rightItems = [];
-    // connections: Map<leftIndex, rightIndex>
     let connections = new Map();
-    let selectedCard = null; // { side: 'left'|'right', index: number }
-
-    // 計時器狀態
+    let selectedCard = null;
     let timeLeft = TOTAL_SECONDS;
     let timerInterval = null;
     let isGameActive = false;
     let toastTimer = null;
 
-    // 拖曳狀態 (同時支援點擊與手指拖曳拉線)
     let dragState = {
       active: false,
       isDragging: false,
@@ -1042,9 +1265,6 @@
       hoveredTarget: null
     };
 
-    /* ========================================================================
-4. DOM 參照
-       ======================================================================== */
     const homeScreen = document.getElementById("home-screen");
     const gameScreen = document.getElementById("game-screen");
     const gameCategoryTitle = document.getElementById("game-category-title");
@@ -1061,13 +1281,15 @@
     const resultModal = document.getElementById("result-modal");
     const modalIcon = document.getElementById("modal-icon");
     const modalTitle = document.getElementById("modal-title");
-    const modalTimeBadge = document.getElementById("modal-time-badge");
     const modalMessage = document.getElementById("modal-message");
     const btnPlayAgainText = document.getElementById("btn-play-again-text");
 
-    /* ========================================================================
-5. 工具函式
-       ======================================================================== */
+    const successOverlay = document.getElementById("success-overlay");
+    const successCategoryPill = document.getElementById("success-category-pill");
+    const successTimePill = document.getElementById("success-time-pill");
+    const successRankPill = document.getElementById("success-rank-pill");
+    const confettiCanvas = document.getElementById("confetti-canvas");
+
     function shuffleArray(arr) {
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1096,31 +1318,25 @@
       }, 2400);
     }
 
-    /* ========================================================================
-6. 遊戲初始化與流程控制
-       ======================================================================== */
     function startGame(categoryKey) {
       currentCategoryKey = categoryKey;
       const bank = QUESTION_BANK[categoryKey];
       gameCategoryTitle.textContent = bank.title;
 
-      // 隨機抽取 3 題，右欄重新洗牌
       const picked = shuffleArray(bank.items).slice(0, QUESTIONS_PER_ROUND);
       leftItems = picked;
       rightItems = shuffleArray(picked);
 
-      // 重置狀態
       connections.clear();
       selectedCard = null;
       resetDragState();
       hideErrorToast();
       resultModal.classList.remove("active");
+      closeSuccessOverlay();
 
-      // 渲染卡片
       renderCards();
       showScreen(gameScreen);
 
-      // 啟動計時器
       timeLeft = TOTAL_SECONDS;
       isGameActive = true;
       updateTimerUI();
@@ -1134,7 +1350,6 @@
         }
       }, 1000);
 
-      // 確保版面完成後繪製 SVG
       requestAnimationFrame(() => {
         renderConnections();
       });
@@ -1154,13 +1369,11 @@
       rightCol.innerHTML = "";
 
       leftItems.forEach((item, idx) => {
-        const card = createCardElement("left", idx, item.left);
-        leftCol.appendChild(card);
+        leftCol.appendChild(createCardElement("left", idx, item.left));
       });
 
       rightItems.forEach((item, idx) => {
-        const card = createCardElement("right", idx, item.right);
-        rightCol.appendChild(card);
+        rightCol.appendChild(createCardElement("right", idx, item.right));
       });
 
       updateSubmitButton();
@@ -1191,25 +1404,17 @@
       return col.querySelector(`.match-card[data-index="${index}"]`);
     }
 
-    /* ========================================================================
-7. 雙模式無縫操作 (點擊連線 + 手指／滑鼠拖曳拉線)
-       ======================================================================== */
     function onCardPointerDown(e) {
       if (!isGameActive) return;
-      // 只處理主按鍵或觸控
       if (e.pointerType === "mouse" && e.button !== 0) return;
-
       e.preventDefault();
       const card = e.currentTarget;
-      const side = card.dataset.side;
-      const index = Number(card.dataset.index);
-
       dragState = {
         active: true,
         isDragging: false,
         pointerId: e.pointerId,
-        startSide: side,
-        startIndex: index,
+        startSide: card.dataset.side,
+        startIndex: Number(card.dataset.index),
         startX: e.clientX,
         startY: e.clientY,
         hoveredTarget: null
@@ -1218,15 +1423,10 @@
 
     function onWindowPointerMove(e) {
       if (!dragState.active || e.pointerId !== dragState.pointerId || !isGameActive) return;
+      const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
 
-      const dx = e.clientX - dragState.startX;
-      const dy = e.clientY - dragState.startY;
-      const dist = Math.hypot(dx, dy);
-
-      // 移動超過 8px 視為進入拖曳模式
       if (!dragState.isDragging && dist > 8) {
         dragState.isDragging = true;
-        // 拖曳開始時取消既有點擊選取狀態，改為高亮起點卡片
         selectedCard = { side: dragState.startSide, index: dragState.startIndex };
         updateCardHighlights();
       }
@@ -1240,7 +1440,6 @@
 
     function onWindowPointerUp(e) {
       if (!dragState.active || e.pointerId !== dragState.pointerId) return;
-
       const wasDragging = dragState.isDragging;
       const startSide = dragState.startSide;
       const startIndex = dragState.startIndex;
@@ -1250,7 +1449,6 @@
 
       if (isGameActive) {
         if (wasDragging) {
-          // 拖曳模式放開：檢查指標下方是否為對面卡片
           const targetCard = findOppositeCardAt(e.clientX, e.clientY, startSide);
           if (targetCard) {
             const targetIndex = Number(targetCard.dataset.index);
@@ -1263,7 +1461,6 @@
           selectedCard = null;
           updateCardHighlights();
         } else {
-          // 點擊模式：處理點選與配對
           handleCardClick(startSide, startIndex);
         }
       }
@@ -1291,21 +1488,18 @@
         return;
       }
 
-      // 點擊同一張卡片：取消選取
       if (selectedCard.side === side && selectedCard.index === index) {
         selectedCard = null;
         updateCardHighlights();
         return;
       }
 
-      // 點擊同側另一張卡片：切換選取
       if (selectedCard.side === side) {
         selectedCard = { side, index };
         updateCardHighlights();
         return;
       }
 
-      // 點擊對面卡片：建立連線
       if (selectedCard.side === "left") {
         createConnection(selectedCard.index, index);
       } else {
@@ -1319,8 +1513,7 @@
       const el = document.elementFromPoint(clientX, clientY);
       if (!el) return null;
       const card = el.closest(".match-card");
-      if (!card) return null;
-      if (card.dataset.side === startSide) return null;
+      if (!card || card.dataset.side === startSide) return null;
       return card;
     }
 
@@ -1342,18 +1535,13 @@
       }
     }
 
-    /* ========================================================================
-8. 連線管理與 SVG 貝茲曲線繪製
-       ======================================================================== */
     function createConnection(leftIndex, rightIndex) {
-      // 若右邊卡片已被其他左卡連線，先移除舊連線 (直覺覆蓋)
       for (const [lIdx, rIdx] of connections.entries()) {
         if (rIdx === rightIndex) {
           connections.delete(lIdx);
           break;
         }
       }
-      // 設定新連線 (若左卡已有舊線也會自動覆蓋)
       connections.set(leftIndex, rightIndex);
       playConnectSound();
       renderConnections();
@@ -1381,7 +1569,6 @@
         card.classList.remove("selected", "conn-0", "conn-1", "conn-2");
       });
 
-      // 套用已連線色彩
       for (const [lIdx, rIdx] of connections.entries()) {
         const lCard = getCardEl("left", lIdx);
         const rCard = getCardEl("right", rIdx);
@@ -1389,7 +1576,6 @@
         if (rCard) rCard.classList.add(`conn-${lIdx}`);
       }
 
-      // 套用目前選取狀態
       if (selectedCard) {
         const selEl = getCardEl(selectedCard.side, selectedCard.index);
         if (selEl) selEl.classList.add("selected");
@@ -1418,8 +1604,6 @@
 
     function renderConnections() {
       updateCardHighlights();
-
-      // 保留 preview-path（如果正在拖曳中），重建所有已確認連線
       const existingPreview = svgLayer.querySelector(".preview-path");
       svgLayer.innerHTML = "";
 
@@ -1428,7 +1612,6 @@
         const end = getAnchorCoords("right", rIdx);
         const d = buildBezierPath(start.x, start.y, end.x, end.y);
 
-        // 透明寬點擊區，方便點擊既有線條直接取消
         const hitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
         hitPath.setAttribute("d", d);
         hitPath.setAttribute("class", "connection-hit-path");
@@ -1438,7 +1621,6 @@
           removeConnection(lIdx);
         });
 
-        // 視覺連線
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", d);
         path.setAttribute("class", "connection-path");
@@ -1456,10 +1638,7 @@
     function drawPreviewLine(startSide, startIndex, clientX, clientY) {
       const start = getAnchorCoords(startSide, startIndex);
       const stageRect = boardStage.getBoundingClientRect();
-      const endX = clientX - stageRect.left;
-      const endY = clientY - stageRect.top;
-      const d = buildBezierPath(start.x, start.y, endX, endY);
-
+      const d = buildBezierPath(start.x, start.y, clientX - stageRect.left, clientY - stageRect.top);
       let preview = svgLayer.querySelector(".preview-path");
       if (!preview) {
         preview = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -1478,12 +1657,8 @@
       btnSubmit.disabled = connections.size < QUESTIONS_PER_ROUND;
     }
 
-    /* ========================================================================
-9. 答案判定、過關與時間到處理
-       ======================================================================== */
     function checkAnswers() {
       if (!isGameActive || connections.size < QUESTIONS_PER_ROUND) return;
-
       let allCorrect = true;
       for (let lIdx = 0; lIdx < QUESTIONS_PER_ROUND; lIdx++) {
         const rIdx = connections.get(lIdx);
@@ -1496,11 +1671,10 @@
       if (allCorrect) {
         handleSuccess();
       } else {
-        // 錯誤時：畫面震動 + 錯誤提示，不揭露哪一題對錯，計時持續，可重複修改送出
         playErrorSound();
         showErrorToast();
         boardStage.classList.remove("shake");
-        void boardStage.offsetWidth; // 觸發重繪以重播動畫
+        void boardStage.offsetWidth;
         boardStage.classList.add("shake");
       }
     }
@@ -1512,25 +1686,24 @@
       playSuccessSound();
 
       const elapsed = Math.max(1, TOTAL_SECONDS - timeLeft);
+      let rankText = "🛡️ 飛安守護者";
+      if (elapsed <= 10) {
+        rankText = "⚡ 極速領航員";
+      } else if (elapsed <= 20) {
+        rankText = "✈️ 王牌塔台官";
+      }
 
-      modalIcon.className = "modal-icon success";
-      modalIcon.innerHTML = `
-        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-          <path d="M4 22h16"/>
-          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-        </svg>`;
-      modalTitle.textContent = "挑戰成功！";
-      modalTimeBadge.style.display = "inline-block";
-      modalTimeBadge.textContent = `完成時間：${elapsed} 秒`;
-      modalMessage.className = "modal-message highlight-prize";
-      modalMessage.textContent = "恭喜完成挑戰！請與主視覺背板合照，即可獲得集章與紀念貼紙一枚！";
-      btnPlayAgainText.textContent = "再玩一次";
+      successCategoryPill.textContent = QUESTION_BANK[currentCategoryKey].title;
+      successTimePill.textContent = `完成時間：${elapsed} 秒`;
+      successRankPill.textContent = rankText;
 
-      resultModal.classList.add("active");
+      successOverlay.classList.add("active");
+      startCelebrationEffects();
+    }
+
+    function closeSuccessOverlay() {
+      successOverlay.classList.remove("active");
+      stopCelebrationEffects();
     }
 
     function handleTimeout() {
@@ -1551,7 +1724,6 @@
           <path d="m22 6-3-3"/>
         </svg>`;
       modalTitle.textContent = "時間到！";
-      modalTimeBadge.style.display = "none";
       modalMessage.className = "modal-message";
       modalMessage.textContent = "時間到！差一點就成功了，再挑戰一次吧！";
       btnPlayAgainText.textContent = "再挑戰一次";
@@ -1564,12 +1736,130 @@
       clearInterval(timerInterval);
       hideErrorToast();
       resultModal.classList.remove("active");
+      closeSuccessOverlay();
       showScreen(homeScreen);
     }
 
-    /* ========================================================================
-10. 事件綁定與視窗縮放自動重算
-       ======================================================================== */
+    let confettiAnimId = null;
+    let particles = [];
+    const CONFETTI_COLORS = ["#fef08a", "#fbbf24", "#f59e0b", "#38bdf8", "#34d399", "#f472b6", "#ffffff"];
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = successOverlay.clientWidth || window.innerWidth;
+      confettiCanvas.height = successOverlay.clientHeight || window.innerHeight;
+    }
+
+    function spawnFireworkBurst(cx, cy, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 7.5;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 5 + Math.random() * 7,
+          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+          alpha: 1,
+          decay: 0.008 + Math.random() * 0.008,
+          gravity: 0.11,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.2,
+          shape: Math.random() > 0.4 ? "rect" : "circle"
+        });
+      }
+    }
+
+    function spawnAmbientGoldDust() {
+      particles.push({
+        x: Math.random() * confettiCanvas.width,
+        y: -12,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: 1.2 + Math.random() * 2.2,
+        size: 4 + Math.random() * 6,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * 4)],
+        alpha: 0.85,
+        decay: 0.0022,
+        gravity: 0.01,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.08,
+        shape: Math.random() > 0.35 ? "rect" : "circle"
+      });
+    }
+
+    function startCelebrationEffects() {
+      stopCelebrationEffects();
+      resizeConfettiCanvas();
+      particles = [];
+
+      const w = confettiCanvas.width;
+      const h = confettiCanvas.height;
+
+      spawnFireworkBurst(w * 0.25, h * 0.32, 55);
+      spawnFireworkBurst(w * 0.75, h * 0.32, 55);
+      setTimeout(() => {
+        if (successOverlay.classList.contains("active")) {
+          spawnFireworkBurst(w * 0.5, h * 0.24, 65);
+        }
+      }, 320);
+
+      const ctx = confettiCanvas.getContext("2d");
+      let frameCount = 0;
+
+      function loop() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        frameCount++;
+
+        if (frameCount % 6 === 0 && particles.length < 180) {
+          spawnAmbientGoldDust();
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rotation += p.rotSpeed;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > confettiCanvas.height + 24) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+
+          if (p.shape === "rect") {
+            ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.65);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+
+      confettiAnimId = requestAnimationFrame(loop);
+    }
+
+    function stopCelebrationEffects() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      particles = [];
+      const ctx = confettiCanvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
     document.getElementById("btn-cat-dept").addEventListener("click", () => startGame("dept"));
     document.getElementById("btn-cat-ops").addEventListener("click", () => startGame("ops"));
     document.getElementById("btn-back-home").addEventListener("click", returnToHome);
@@ -1579,8 +1869,8 @@
     document.getElementById("btn-submit").addEventListener("click", checkAnswers);
     document.getElementById("btn-play-again").addEventListener("click", () => startGame(currentCategoryKey));
     document.getElementById("btn-modal-home").addEventListener("click", returnToHome);
+    document.getElementById("btn-staff-home").addEventListener("click", returnToHome);
 
-    // 音效開關
     document.getElementById("btn-sound-toggle").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       document.getElementById("icon-sound-on").style.display = soundEnabled ? "block" : "none";
@@ -1589,15 +1879,16 @@
       if (soundEnabled) playTone(587.33, 0.1, "triangle", 0.12, 0);
     });
 
-    // 全域指標事件 (支援手指拖曳超出卡片範圍)
     window.addEventListener("pointermove", onWindowPointerMove, { passive: false });
     window.addEventListener("pointerup", onWindowPointerUp);
     window.addEventListener("pointercancel", onWindowPointerUp);
 
-    // 視窗縮放或平板旋轉時自動重算 SVG 座標
     const handleResize = () => {
       if (gameScreen.classList.contains("active")) {
         renderConnections();
+      }
+      if (successOverlay.classList.contains("active")) {
+        resizeConfettiCanvas();
       }
     };
     window.addEventListener("resize", handleResize);
